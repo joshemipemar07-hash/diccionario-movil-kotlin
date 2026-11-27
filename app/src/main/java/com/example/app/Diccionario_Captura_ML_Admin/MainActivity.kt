@@ -4,9 +4,9 @@ package com.example.app.Diccionario_Captura_ML_Admin
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.example.app.ui.theme.AppTheme
 import com.example.app.view.AuthScreen
 import com.example.app.view.MainDashboardScreen
 import com.example.app.viewmodel.AppViewModel
@@ -18,8 +18,8 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         // Definimos el contenido visual usando Jetpack Compose
         setContent {
-            // Aplicamos el tema visual de Material Design a toda la pantalla
-            MaterialTheme {
+            // Aplicamos el tema personalizado (AppTheme) con la paleta y tipografía del proyecto
+            AppTheme {
                 // Contenedor base con color de fondo acorde al tema
                 Surface {
                     // Obtenemos o creamos la instancia del ViewModel que maneja el estado y la lógica de la app
