@@ -21,13 +21,17 @@ import androidx.compose.ui.unit.sp
 import com.example.app.model.TermDto
 import com.example.app.viewmodel.AppViewModel
 
+// Pantalla para iniciar sesión o crear una nueva cuenta de cliente
 @Composable
 fun AuthScreen(vm: AppViewModel) {
+    // Controla si estamos en modo registro (true) o inicio de sesión (false)
     var isRegisterMode by remember { mutableStateOf(false) }
+    // Estados locales para los campos que escribe el usuario
     var name by remember { mutableStateOf("") }
     var email by remember { mutableStateOf("") }
     var password by remember { mutableStateOf("") }
 
+    // Contenedor vertical desplazable para los elementos de acceso
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -36,6 +40,7 @@ fun AuthScreen(vm: AppViewModel) {
         verticalArrangement = Arrangement.Center,
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
+        // Título y subtítulo de la aplicación
         Text(
             text = "Diccionario de Código",
             fontSize = 26.sp,
@@ -49,6 +54,7 @@ fun AuthScreen(vm: AppViewModel) {
 
         Spacer(modifier = Modifier.height(24.dp))
 
+        // Solo mostramos el campo de nombre cuando el usuario está registrándose
         if (isRegisterMode) {
             OutlinedTextField(
                 value = name,
@@ -59,6 +65,7 @@ fun AuthScreen(vm: AppViewModel) {
             Spacer(modifier = Modifier.height(12.dp))
         }
 
+        // Campo para ingresar el correo electrónico
         OutlinedTextField(
             value = email,
             onValueChange = { email = it },
@@ -67,6 +74,7 @@ fun AuthScreen(vm: AppViewModel) {
         )
         Spacer(modifier = Modifier.height(12.dp))
 
+        // Campo de contraseña oculta con asteriscos/puntos
         OutlinedTextField(
             value = password,
             onValueChange = { password = it },
@@ -77,6 +85,7 @@ fun AuthScreen(vm: AppViewModel) {
 
         Spacer(modifier = Modifier.height(16.dp))
 
+        // Mostramos mensajes de error o confirmación enviados desde el ViewModel
         if (vm.statusMessage.isNotEmpty()) {
             Text(
                 text = vm.statusMessage,
@@ -86,6 +95,7 @@ fun AuthScreen(vm: AppViewModel) {
             Spacer(modifier = Modifier.height(12.dp))
         }
 
+        // Botón principal que envía los datos a register() o login() en el ViewModel
         Button(
             onClick = {
                 if (isRegisterMode) {
@@ -100,6 +110,7 @@ fun AuthScreen(vm: AppViewModel) {
             Text(if (isRegisterMode) "Registrarme como Cliente" else "Iniciar Sesión")
         }
 
+        // Botón para alternar entre iniciar sesión y registrarse, limpiando mensajes previos
         TextButton(
             onClick = {
                 isRegisterMode = !isRegisterMode
@@ -114,24 +125,30 @@ fun AuthScreen(vm: AppViewModel) {
     }
 }
 
+// Pantalla principal una vez iniciada la sesión; adapta las pestañas según el rol del usuario
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun MainDashboardScreen(vm: AppViewModel) {
+    // Revisamos si el usuario actual tiene rol de administrador para habilitar la pestaña Admin
     val isAdmin = vm.currentUser?.role == "administrador"
+    // Guarda qué pestaña está seleccionada actualmente
     var selectedTab by remember { mutableIntStateOf(0) }
 
+    // Lista de pestañas: el administrador ve "Admin" adicionalmente
     val tabs = if (isAdmin) {
         listOf("Diccionario", "Capturar", "ML", "Admin")
     } else {
         listOf("Diccionario", "Capturar", "ML")
     }
 
+    // Estructura base con barra superior (TopBar) y cuerpo principal
     Scaffold(
         topBar = {
             TopAppBar(
                 title = {
                     Column {
                         Text("Diccionario Código", fontSize = 18.sp, fontWeight = FontWeight.Bold)
+                        // Muestra el nombre y rol de quien tiene la sesión abierta
                         Text(
                             text = "${vm.currentUser?.name} (${vm.currentUser?.role})",
                             fontSize = 12.sp,
@@ -140,6 +157,7 @@ fun MainDashboardScreen(vm: AppViewModel) {
                     }
                 },
                 actions = {
+                    // Botón para cerrar sesión y regresar a AuthScreen
                     TextButton(onClick = { vm.logout() }) {
                         Text("Salir")
                     }
@@ -152,6 +170,7 @@ fun MainDashboardScreen(vm: AppViewModel) {
                 .fillMaxSize()
                 .padding(padding)
         ) {
+            // Barra de pestañas y carga de datos correspondiente al cambiar de sección
             TabRow(selectedTabIndex = selectedTab) {
                 tabs.forEachIndexed { index, title ->
                     Tab(
@@ -171,6 +190,7 @@ fun MainDashboardScreen(vm: AppViewModel) {
                 }
             }
 
+            // Mensaje de estado general (éxito o error) al realizar acciones en las pestañas
             if (vm.statusMessage.isNotEmpty()) {
                 Text(
                     text = vm.statusMessage,
@@ -180,6 +200,7 @@ fun MainDashboardScreen(vm: AppViewModel) {
                 )
             }
 
+            // Muestra el contenido de la pestaña activa
             when (selectedTab) {
                 0 -> DictionaryTab(vm)
                 1 -> CaptureAndMineTab(vm)
@@ -190,13 +211,16 @@ fun MainDashboardScreen(vm: AppViewModel) {
     }
 }
 
+// Pestaña de consulta de términos y generación de definiciones con IA
 @Composable
 fun DictionaryTab(vm: AppViewModel) {
+    // Texto de búsqueda y filtro de lenguaje seleccionado
     var searchQuery by remember { mutableStateOf("") }
     var selectedLang by remember { mutableStateOf("Todos") }
     val languages = listOf("Todos", "Java", "JavaScript", "Kotlin", "Python")
 
     Column(modifier = Modifier.fillMaxSize().padding(16.dp)) {
+        // Campo de texto que dispara la búsqueda y sugerencia con IA al escribir
         OutlinedTextField(
             value = searchQuery,
             onValueChange = {
@@ -209,6 +233,7 @@ fun DictionaryTab(vm: AppViewModel) {
 
         Spacer(modifier = Modifier.height(8.dp))
 
+        // Chips horizontales para filtrar por lenguaje de programación
         LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             items(languages) { lang ->
                 FilterChip(
@@ -222,6 +247,7 @@ fun DictionaryTab(vm: AppViewModel) {
             }
         }
 
+        // Indicador mientras el backend consulta la IA
         if (vm.isAiLoading) {
             Text(
                 text = "Generando definición, uso y ejemplo con IA...",
@@ -231,6 +257,7 @@ fun DictionaryTab(vm: AppViewModel) {
             )
         }
 
+        // Tarjeta con la sugerencia generada por la IA y botón para guardarla en el diccionario
         vm.aiSuggestion?.let { suggestion ->
             Card(
                 modifier = Modifier
@@ -251,6 +278,7 @@ fun DictionaryTab(vm: AppViewModel) {
                     Text(text = "Definición: ${suggestion.definition}", fontSize = 13.sp)
                     Text(text = "Para qué sirve: ${suggestion.usagePurpose}", fontSize = 13.sp)
                     Spacer(modifier = Modifier.height(6.dp))
+                    // Caja oscura para resaltar el ejemplo de código
                     Surface(
                         color = Color(0xFF1E1E1E),
                         shape = RoundedCornerShape(6.dp),
@@ -265,6 +293,7 @@ fun DictionaryTab(vm: AppViewModel) {
                         )
                     }
                     Spacer(modifier = Modifier.height(8.dp))
+                    // Guarda la sugerencia de IA en la base de datos y limpia la barra de búsqueda
                     Button(
                         onClick = {
                             vm.saveAiSuggestion()
@@ -280,6 +309,7 @@ fun DictionaryTab(vm: AppViewModel) {
 
         Spacer(modifier = Modifier.height(10.dp))
 
+        // Lista de términos guardados que coinciden con la búsqueda/filtro
         if (vm.termsList.isEmpty()) {
             Text("No hay términos guardados que coincidan todavía.", color = Color.Gray)
         } else {
@@ -292,6 +322,7 @@ fun DictionaryTab(vm: AppViewModel) {
     }
 }
 
+// Tarjeta reutilizable para mostrar la información completa de un término
 @Composable
 fun TermCard(term: TermDto) {
     Card(
@@ -299,6 +330,7 @@ fun TermCard(term: TermDto) {
         shape = RoundedCornerShape(10.dp)
     ) {
         Column(modifier = Modifier.padding(14.dp)) {
+            // Encabezado con el nombre del término y un chip con lenguaje y nivel
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween
@@ -311,6 +343,7 @@ fun TermCard(term: TermDto) {
             Spacer(modifier = Modifier.height(4.dp))
             Text("Para qué se usa: ${term.usagePurpose}", fontSize = 14.sp, color = Color.DarkGray)
             Spacer(modifier = Modifier.height(8.dp))
+            // Bloque con fuente monoespaciada para el ejemplo de código
             Surface(
                 color = Color(0xFF1E1E1E),
                 shape = RoundedCornerShape(6.dp),
@@ -328,8 +361,10 @@ fun TermCard(term: TermDto) {
     }
 }
 
+// Pestaña para registrar un término manualmente y ver los registros propios del usuario
 @Composable
 fun CaptureAndMineTab(vm: AppViewModel) {
+    // Estados de los campos del formulario de captura
     var keyword by remember { mutableStateOf("") }
     var language by remember { mutableStateOf("Kotlin") }
     var definition by remember { mutableStateOf("") }
@@ -348,6 +383,7 @@ fun CaptureAndMineTab(vm: AppViewModel) {
         Text("Registrar nuevo término (manual)", fontWeight = FontWeight.Bold, fontSize = 18.sp)
         Spacer(modifier = Modifier.height(8.dp))
 
+        // Campo para la palabra clave o concepto
         OutlinedTextField(
             value = keyword,
             onValueChange = { keyword = it },
@@ -356,6 +392,7 @@ fun CaptureAndMineTab(vm: AppViewModel) {
         )
         Spacer(modifier = Modifier.height(8.dp))
 
+        // Selector de lenguaje mediante chips
         Text("Lenguaje:", fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
         LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             items(languages) { lang ->
@@ -368,6 +405,7 @@ fun CaptureAndMineTab(vm: AppViewModel) {
         }
         Spacer(modifier = Modifier.height(8.dp))
 
+        // Campos de definición, utilidad, ejemplo de código y complejidad
         OutlinedTextField(
             value = definition,
             onValueChange = { definition = it },
@@ -400,6 +438,7 @@ fun CaptureAndMineTab(vm: AppViewModel) {
         )
         Spacer(modifier = Modifier.height(12.dp))
 
+        // Envía el formulario al ViewModel y limpia los campos si se guarda correctamente
         Button(
             onClick = {
                 vm.createTerm(
@@ -427,6 +466,7 @@ fun CaptureAndMineTab(vm: AppViewModel) {
         HorizontalDivider()
         Spacer(modifier = Modifier.height(12.dp))
 
+        // Sección inferior con los términos registrados por el usuario actual
         Text("Mis registros (${vm.myTermsList.size})", fontWeight = FontWeight.Bold, fontSize = 16.sp)
         Spacer(modifier = Modifier.height(8.dp))
 
@@ -437,6 +477,7 @@ fun CaptureAndMineTab(vm: AppViewModel) {
     }
 }
 
+// Pestaña que muestra la clasificación de dificultad y recomendaciones generadas por Machine Learning
 @Composable
 fun MachineLearningTab(vm: AppViewModel) {
     val ml = vm.mlResponse
@@ -456,12 +497,14 @@ fun MachineLearningTab(vm: AppViewModel) {
 
         Spacer(modifier = Modifier.height(12.dp))
 
+        // Botón para volver a ejecutar el análisis ML en el backend
         Button(onClick = { vm.runMachineLearning() }) {
             Text("Actualizar análisis ML")
         }
 
         Spacer(modifier = Modifier.height(12.dp))
 
+        // Muestra un mensaje de carga, aviso si no hay datos o las tarjetas con resultados ML
         if (ml == null) {
             Text("Cargando resultados...")
         } else {
@@ -483,6 +526,7 @@ fun MachineLearningTab(vm: AppViewModel) {
                 }
             }
 
+            // Lista de términos recomendados según los lenguajes que usa el usuario
             if (ml.recomendaciones.isNotEmpty()) {
                 Spacer(modifier = Modifier.height(16.dp))
                 Text("Términos recomendados para ti:", fontWeight = FontWeight.Bold, fontSize = 16.sp)
@@ -496,6 +540,7 @@ fun MachineLearningTab(vm: AppViewModel) {
     }
 }
 
+// Pestaña exclusiva del administrador con totales, gráfica por lenguaje, tabla de clientes y promoción de rol
 @Composable
 fun AdminPanelTab(vm: AppViewModel) {
     val stats = vm.adminStats
@@ -508,11 +553,13 @@ fun AdminPanelTab(vm: AppViewModel) {
     ) {
         Text("Panel de Administración", fontWeight = FontWeight.Bold, fontSize = 20.sp)
 
+        // Si aún no llegan las estadísticas, mostramos texto de espera y salimos de la función
         if (stats == null) {
             Text("Cargando estadísticas...")
             return
         }
 
+        // Resumen general de usuarios y términos válidos en el sistema
         Text(
             "Usuarios válidos: ${stats.totalUsuariosValidos}  |  Términos válidos: ${stats.totalTerminosValidos}",
             fontSize = 14.sp,
@@ -521,9 +568,11 @@ fun AdminPanelTab(vm: AppViewModel) {
 
         Spacer(modifier = Modifier.height(16.dp))
 
+        // Gráfica de barras horizontales comparando la cantidad de términos por lenguaje
         Text("Gráfica: Términos por Lenguaje", fontWeight = FontWeight.Bold, fontSize = 16.sp)
         Spacer(modifier = Modifier.height(8.dp))
 
+        // Tomamos el valor máximo para calcular el porcentaje de ancho de cada barra (mínimo 1 para evitar división entre cero)
         val maxCount = (stats.graficaPorLenguaje.maxOfOrNull { it.count } ?: 1).coerceAtLeast(1)
 
         Card(modifier = Modifier.fillMaxWidth()) {
@@ -538,6 +587,7 @@ fun AdminPanelTab(vm: AppViewModel) {
                             Text(item.language, fontWeight = FontWeight.SemiBold)
                             Text("${item.count}")
                         }
+                        // Barra base gris y barra coloreada proporcional al número de términos
                         Box(
                             modifier = Modifier
                                 .fillMaxWidth()
@@ -558,11 +608,13 @@ fun AdminPanelTab(vm: AppViewModel) {
 
         Spacer(modifier = Modifier.height(20.dp))
 
+        // Tabla con cada usuario, su cantidad de registros válidos y opción para promover clientes a administrador
         Text("Tabla: Clientes y Registros Válidos", fontWeight = FontWeight.Bold, fontSize = 16.sp)
         Spacer(modifier = Modifier.height(8.dp))
 
         Card(modifier = Modifier.fillMaxWidth()) {
             Column(modifier = Modifier.padding(12.dp)) {
+                // Encabezados de la tabla
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.SpaceBetween
@@ -573,6 +625,7 @@ fun AdminPanelTab(vm: AppViewModel) {
                 }
                 HorizontalDivider(modifier = Modifier.padding(vertical = 6.dp))
 
+                // Filas de cada usuario
                 stats.tablaPorCliente.forEach { row ->
                     Row(
                         modifier = Modifier
@@ -589,6 +642,7 @@ fun AdminPanelTab(vm: AppViewModel) {
                             modifier = Modifier.weight(0.5f),
                             fontWeight = FontWeight.Bold
                         )
+                        // Si el usuario es "cliente", mostramos botón para promoverlo; si ya es admin, indicamos su rol
                         Box(modifier = Modifier.weight(1.2f)) {
                             if (row.role == "cliente") {
                                 OutlinedButton(

@@ -1,3 +1,4 @@
+// Paquete principal donde vive esta actividad de la aplicación
 package com.example.app.Diccionario_Captura_ML_Admin
 
 import android.os.Bundle
@@ -10,13 +11,20 @@ import com.example.app.view.AuthScreen
 import com.example.app.view.MainDashboardScreen
 import com.example.app.viewmodel.AppViewModel
 
+// Actividad principal que se abre al lanzar la app en el teléfono o emulador
 class MainActivity : ComponentActivity() {
+    // Se ejecuta cuando se crea la pantalla por primera vez
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        // Definimos el contenido visual usando Jetpack Compose
         setContent {
+            // Aplicamos el tema visual de Material Design a toda la pantalla
             MaterialTheme {
+                // Contenedor base con color de fondo acorde al tema
                 Surface {
+                    // Obtenemos o creamos la instancia del ViewModel que maneja el estado y la lógica de la app
                     val vm: AppViewModel = viewModel()
+                    // Si no hay token guardado, mostramos la pantalla de login/registro; si ya hay sesión, el panel principal
                     if (vm.token.isEmpty()) {
                         AuthScreen(vm)
                     } else {
