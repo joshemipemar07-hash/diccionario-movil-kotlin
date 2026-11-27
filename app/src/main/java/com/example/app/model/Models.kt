@@ -1,7 +1,7 @@
 // Paquete donde se agrupan los modelos de datos de la aplicación móvil
 package com.example.app.model
 
-// Datos seguros del usuario que regresa el backend (sin contraseña ni hash)
+// Datos seguros del usuario que regresa el backend
 data class UserDto(
     val id: String = "",
     val name: String = "",

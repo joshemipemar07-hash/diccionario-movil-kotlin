@@ -341,7 +341,11 @@ fun TermCard(term: TermDto) {
             Spacer(modifier = Modifier.height(6.dp))
             Text("Definición: ${term.definition}", fontSize = 14.sp)
             Spacer(modifier = Modifier.height(4.dp))
-            Text("Para qué se usa: ${term.usagePurpose}", fontSize = 14.sp, color = Color.DarkGray)
+            Text(
+                text = "Para qué se usa: ${term.usagePurpose}",
+                fontSize = 14.sp,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
             Spacer(modifier = Modifier.height(8.dp))
             // Bloque con fuente monoespaciada para el ejemplo de código
             Surface(
